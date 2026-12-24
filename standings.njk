@@ -5,7 +5,7 @@
 			{% if config.showByDivision === false or (config.showByDivision and currentDivision === poll.name) %}
 				<tr class="league-separator {% if config.coloredHeader === false %}grayscale{% endif %}">
 					<td colspan="2"><span>{{poll.shortName}}</span></td>
-				<td class="dataCell">Overall</td><td class="dataCell">PTS</td>
+				{% if not poll.hideRecord %}<td class="dataCell">Overall</td>{% endif %}{% if not poll.hidePoints %}<td class="dataCell">PTS</td>{% endif %}
 				</tr>
 				{% for tm in poll.ranks %}
 					{% if tm.current <= config.rankingLength %}
@@ -25,8 +25,8 @@
 							{% else %}
 								{{tm.team.nickname}}</td>
 							{% endif %}
-							<td class="dataCell">{{tm.recordSummary}}</td>
-							<td class="dataCell">{{tm.points}}</td>
+							{% if not poll.hideRecord %}<td class="dataCell">{{tm.recordSummary}}</td>{% endif %}
+							{% if not poll.hidePoints %}<td class="dataCell">{{tm.points}}</td>{% endif %}
 						</tr>
 					{% endif %}
 				{% endfor %}

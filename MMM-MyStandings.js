@@ -105,6 +105,8 @@ Module.register('MMM-MyStandings', {
     this.config.shortNameLookup['National Hockey League'] = 'NHL'
     this.config.shortNameLookup['American League'] = 'American League'
     this.config.shortNameLookup['National League'] = 'National League'
+    this.config.shortNameLookup['Inside Lacrosse Division I Men\'s Lacrosse Poll'] = 'Inside Lacrosse Poll'
+    this.config.shortNameLookup['NCAA Men\'s Lacrosse Tournament Seedings'] = 'Tournament Seedings'
 
     if (this.config.useLocalLogos) {
       this.sendSocketNotification('MMM-MYSTANDINGS-GET-LOCAL-LOGOS', { uniqueID: this.identifier })
@@ -285,6 +287,9 @@ Module.register('MMM-MyStandings', {
           break
         case 'NCAAW Rankings':
           sportUrls.push(this.urlRanking + 'basketball/womens-college-basketball/rankings')
+          break
+        case 'NCAA Men\'s Lacrosse Rankings':
+          sportUrls.push(this.urlRanking + 'lacrosse/mens-college-lacrosse/rankings')
           break
         case 'WNBA':
           if (this.config.sports[i].groups && this.wnba_l1.some(item => this.config.sports[i].groups.includes(item))) {
@@ -1104,6 +1109,12 @@ Module.register('MMM-MyStandings', {
       if (hasMatch === false || formattedStandingsObject[poll] === null || formattedStandingsObject[poll].ranks === undefined) {
         formattedStandingsObject[poll] = null
         continue
+      }
+
+      // ESPN reports 0 points for every lacrosse team, and a 0-0 record for every tournament seed
+      if (sport === 'NCAA Men\'s Lacrosse Rankings') {
+        formattedStandingsObject[poll].hidePoints = formattedStandingsObject[poll].ranks.every(team => !team.points)
+        formattedStandingsObject[poll].hideRecord = formattedStandingsObject[poll].ranks.every(team => !team.recordSummary || team.recordSummary === '0-0')
       }
 
       // Use local logos
